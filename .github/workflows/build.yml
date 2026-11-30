@@ -302,7 +302,10 @@ jobs:
         (github.event_name == 'workflow_dispatch' && inputs.package_linux)
       )
     needs: [bump-version]
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, where the pinned Playwright has no
+    # Chromium build and `npm ci` fails in its postinstall. Staying on 24.04 also
+    # keeps the glibc the server and .deb are built against from moving up.
+    runs-on: ubuntu-24.04
     # All three Linux artifacts are produced from ONE compile. Previously this
     # was two jobs that each ran a full independent compile of the same sources.
     timeout-minutes: 90
