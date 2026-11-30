@@ -244,6 +244,7 @@ export class TerminalEditorService extends Disposable implements ITerminalEditor
 			executable: deserializedInput.executable,
 			args: deserializedInput.args,
 			profileName: deserializedInput.profileName,
+			env: deserializedInput.env,
 			cwd: deserializedInput.cwd || undefined,
 		}, TerminalLocation.Editor);
 		const input = this._instantiationService.createInstance(TerminalEditorInput, instance.resource, instance);

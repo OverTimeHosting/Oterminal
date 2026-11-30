@@ -7,8 +7,10 @@ import { raceTimeout } from '../../../../base/common/async.js';
 import { Schemas } from '../../../../base/common/network.js';
 import { isWindows } from '../../../../base/common/platform.js';
 import { URI } from '../../../../base/common/uri.js';
+import { generateUuid } from '../../../../base/common/uuid.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
+import { isOthcloudClaudeSessionId, OTHCLOUD_CLAUDE_SESSION_ID_ENV, OthcloudClaudeSessionFlag } from '../../../../platform/terminal/common/othcloudClaudeSession.js';
 import { IShellLaunchConfig } from '../../../../platform/terminal/common/terminal.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 
@@ -85,6 +87,60 @@ export async function applyOthcloudClaudeLaunch(
 		return;
 	}
 	shellLaunchConfig.args = [...args, ...rest];
+}
+
+/** Arguments that already decide which conversation Claude opens, or that make it a one-off run. */
+const CLAUDE_OWN_SESSION_ARGS = new Set(['--session-id', '--resume', '-r', '--continue', '-c', '--print', '-p', '--from-pr', '--teleport', '--help', '-h', '--version', '-v']);
+
+/**
+ * OTerminal: gives a new Claude Code terminal a Claude session of its own. The id travels in the
+ * terminal's environment, which is stored with the terminal, so when the terminal is restored
+ * after OTerminal was closed the pty service resumes that conversation instead of starting a new
+ * one (see `resolveOthcloudClaudeSession`).
+ *
+ * - Terminals that run `claude` directly get `--session-id <id>` in their arguments.
+ * - Profiles that start Claude through a shell (the built-in "Claude" profiles) read the id from
+ *   the environment.
+ *
+ * Only for terminals that are being created, never for ones that are being restored.
+ */
+export function applyOthcloudClaudeSession(shellLaunchConfig: IShellLaunchConfig): void {
+	if (shellLaunchConfig.attachPersistentProcess || shellLaunchConfig.customPtyImplementation || !isOthcloudClaudeTerminal(shellLaunchConfig)) {
+		return;
+	}
+
+	const sessionId = generateUuid();
+	// A launch config copied from another Claude terminal (e.g. a split) still names that
+	// terminal's session; two terminals must never share one.
+	const inheritedId = shellLaunchConfig.env?.[OTHCLOUD_CLAUDE_SESSION_ID_ENV];
+
+	if (isClaudeExecutable(shellLaunchConfig.executable)) {
+		if (typeof shellLaunchConfig.args === 'string') {
+			return;
+		}
+		let args = shellLaunchConfig.args ?? [];
+		if (isOthcloudClaudeSessionId(inheritedId)) {
+			const index = args.indexOf(inheritedId);
+			if (index > 0 && (args[index - 1] === OthcloudClaudeSessionFlag.New || args[index - 1] === OthcloudClaudeSessionFlag.Resume)) {
+				args = [...args.slice(0, index - 1), ...args.slice(index + 1)];
+			}
+		}
+		if ((args.length > 0 && CLAUDE_SUBCOMMANDS.has(args[0])) || args.some(arg => CLAUDE_OWN_SESSION_ARGS.has(arg))) {
+			return;
+		}
+		shellLaunchConfig.args = [OthcloudClaudeSessionFlag.New, sessionId, ...args];
+	}
+
+	shellLaunchConfig.env = { ...shellLaunchConfig.env, [OTHCLOUD_CLAUDE_SESSION_ID_ENV]: sessionId };
+}
+
+/**
+ * OTerminal: whether a terminal about to be created is a Claude Code session, either launched
+ * from a profile named after Claude (the built-in "Claude" profiles run it through a shell) or
+ * by running the `claude` executable directly.
+ */
+export function isOthcloudClaudeTerminal(shellLaunchConfig: IShellLaunchConfig): boolean {
+	return /claude/i.test(shellLaunchConfig.profileName ?? shellLaunchConfig.name ?? '') || isClaudeExecutable(shellLaunchConfig.executable);
 }
 
 function isClaudeExecutable(executable: string | undefined): boolean {

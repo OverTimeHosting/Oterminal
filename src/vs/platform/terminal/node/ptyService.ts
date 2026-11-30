@@ -20,6 +20,7 @@ import type { Unicode11Addon as XtermUnicode11Addon } from '@xterm/addon-unicode
 import { IGetTerminalLayoutInfoArgs, IProcessDetails, ISetTerminalLayoutInfoArgs, ITerminalTabLayoutInfoDto } from '../common/terminalProcess.js';
 import { getWindowsBuildNumber, sanitizeEnvForLogging } from './terminalEnvironment.js';
 import { TerminalProcess } from './terminalProcess.js';
+import { resolveOthcloudClaudeSession } from './othcloudClaudeSession.js';
 import { localize } from '../../../nls.js';
 import { ignoreProcessNames } from './childProcessMonitor.js';
 import { ErrorNoTelemetry } from '../../../base/common/errors.js';
@@ -332,6 +333,8 @@ export class PtyService extends Disposable implements IPtyService {
 		if (shellLaunchConfig.attachPersistentProcess) {
 			throw new Error('Attempt to create a process when attach object was provided');
 		}
+		// othcloud: a Claude Code terminal starts its session the first time and resumes it afterwards
+		shellLaunchConfig = await resolveOthcloudClaudeSession(shellLaunchConfig, env);
 		const id = ++this._lastPtyId;
 		const process = new TerminalProcess(shellLaunchConfig, cwd, cols, rows, env, executableEnv, options, this._logService, this._productService);
 		const processLaunchOptions: IPersistentTerminalProcessLaunchConfig = {

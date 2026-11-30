@@ -52,7 +52,8 @@ export class TerminalInputSerializer implements IEditorSerializer {
 			// Remember the profile so it can be relaunched if the process is gone on restore.
 			executable: slc.executable,
 			args: slc.args,
-			profileName: slc.profileName
+			profileName: slc.profileName,
+			env: slc.env
 		};
 	}
 }

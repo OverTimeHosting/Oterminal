@@ -191,12 +191,12 @@ const terminalPlatformConfiguration: IConfigurationNode = {
 				},
 				'Claude': {
 					path: ['${env:windir}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe'],
-					args: ['-NoLogo', '-NoProfile', '-Command', '$env:PATH = "$HOME\\.local\\bin;" + $env:PATH; if (-not (Get-Command claude -ErrorAction SilentlyContinue)) { iwr -useb https://claude.ai/install.ps1 | iex }; & claude'],
+					args: ['-NoLogo', '-NoProfile', '-Command', '$env:PATH = "$HOME\\.local\\bin;" + $env:PATH; if (-not (Get-Command claude -ErrorAction SilentlyContinue)) { iwr -useb https://claude.ai/install.ps1 | iex }; if ($env:OTERMINAL_CLAUDE_SESSION_FLAG) { & claude $env:OTERMINAL_CLAUDE_SESSION_FLAG $env:OTERMINAL_CLAUDE_SESSION_ID } else { & claude }'],
 					icon: Codicon.sparkle.id,
 				},
 				'Claude (No Restrictions)': {
 					path: ['${env:windir}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe'],
-					args: ['-NoLogo', '-NoProfile', '-Command', '$env:PATH = "$HOME\\.local\\bin;" + $env:PATH; if (-not (Get-Command claude -ErrorAction SilentlyContinue)) { iwr -useb https://claude.ai/install.ps1 | iex }; $env:IS_SANDBOX = "1"; & claude --dangerously-skip-permissions'],
+					args: ['-NoLogo', '-NoProfile', '-Command', '$env:PATH = "$HOME\\.local\\bin;" + $env:PATH; if (-not (Get-Command claude -ErrorAction SilentlyContinue)) { iwr -useb https://claude.ai/install.ps1 | iex }; $env:IS_SANDBOX = "1"; if ($env:OTERMINAL_CLAUDE_SESSION_FLAG) { & claude --dangerously-skip-permissions $env:OTERMINAL_CLAUDE_SESSION_FLAG $env:OTERMINAL_CLAUDE_SESSION_ID } else { & claude --dangerously-skip-permissions }'],
 					icon: Codicon.copilotWarning.id,
 				}
 			},
@@ -265,12 +265,12 @@ const terminalPlatformConfiguration: IConfigurationNode = {
 				},
 				'Claude': {
 					path: 'bash',
-					args: ['-lc', 'export PATH="$HOME/.local/bin:$PATH"; command -v claude >/dev/null 2>&1 || curl -fsSL https://claude.ai/install.sh | bash; exec claude'],
+					args: ['-lc', 'export PATH="$HOME/.local/bin:$PATH"; command -v claude >/dev/null 2>&1 || curl -fsSL https://claude.ai/install.sh | bash; if [ -n "$OTERMINAL_CLAUDE_SESSION_FLAG" ]; then exec claude "$OTERMINAL_CLAUDE_SESSION_FLAG" "$OTERMINAL_CLAUDE_SESSION_ID"; else exec claude; fi'],
 					icon: Codicon.sparkle.id
 				},
 				'Claude (No Restrictions)': {
 					path: 'bash',
-					args: ['-lc', 'export PATH="$HOME/.local/bin:$PATH"; command -v claude >/dev/null 2>&1 || curl -fsSL https://claude.ai/install.sh | bash; exec env IS_SANDBOX=1 claude --dangerously-skip-permissions'],
+					args: ['-lc', 'export PATH="$HOME/.local/bin:$PATH"; command -v claude >/dev/null 2>&1 || curl -fsSL https://claude.ai/install.sh | bash; if [ -n "$OTERMINAL_CLAUDE_SESSION_FLAG" ]; then exec env IS_SANDBOX=1 claude --dangerously-skip-permissions "$OTERMINAL_CLAUDE_SESSION_FLAG" "$OTERMINAL_CLAUDE_SESSION_ID"; else exec env IS_SANDBOX=1 claude --dangerously-skip-permissions; fi'],
 					icon: Codicon.copilotWarning.id
 				}
 			},
@@ -325,12 +325,12 @@ const terminalPlatformConfiguration: IConfigurationNode = {
 				},
 				'Claude': {
 					path: 'bash',
-					args: ['-lc', 'export PATH="$HOME/.local/bin:$PATH"; command -v claude >/dev/null 2>&1 || curl -fsSL https://claude.ai/install.sh | bash; exec claude'],
+					args: ['-lc', 'export PATH="$HOME/.local/bin:$PATH"; command -v claude >/dev/null 2>&1 || curl -fsSL https://claude.ai/install.sh | bash; if [ -n "$OTERMINAL_CLAUDE_SESSION_FLAG" ]; then exec claude "$OTERMINAL_CLAUDE_SESSION_FLAG" "$OTERMINAL_CLAUDE_SESSION_ID"; else exec claude; fi'],
 					icon: Codicon.sparkle.id
 				},
 				'Claude (No Restrictions)': {
 					path: 'bash',
-					args: ['-lc', 'export PATH="$HOME/.local/bin:$PATH"; command -v claude >/dev/null 2>&1 || curl -fsSL https://claude.ai/install.sh | bash; exec env IS_SANDBOX=1 claude --dangerously-skip-permissions'],
+					args: ['-lc', 'export PATH="$HOME/.local/bin:$PATH"; command -v claude >/dev/null 2>&1 || curl -fsSL https://claude.ai/install.sh | bash; if [ -n "$OTERMINAL_CLAUDE_SESSION_FLAG" ]; then exec env IS_SANDBOX=1 claude --dangerously-skip-permissions "$OTERMINAL_CLAUDE_SESSION_FLAG" "$OTERMINAL_CLAUDE_SESSION_ID"; else exec env IS_SANDBOX=1 claude --dangerously-skip-permissions; fi'],
 					icon: Codicon.copilotWarning.id
 				}
 			},

@@ -57,7 +57,7 @@ import { isAuxiliaryWindow, mainWindow } from '../../../../base/browser/window.j
 import { GroupIdentifier } from '../../../common/editor.js';
 import { getActiveWindow } from '../../../../base/browser/dom.js';
 import { hasKey, isString } from '../../../../base/common/types.js';
-import { applyOthcloudClaudeLaunch } from './othcloudClaudeLaunch.js';
+import { applyOthcloudClaudeLaunch, applyOthcloudClaudeSession, isOthcloudClaudeTerminal } from './othcloudClaudeLaunch.js';
 
 interface IBackgroundTerminal {
 	instance: ITerminalInstance;
@@ -1019,6 +1019,20 @@ export class TerminalService extends Disposable implements ITerminalService {
 
 		// othcloud: Claude Code terminals start connected to the othcloud-mcp server
 		await applyOthcloudClaudeLaunch(shellLaunchConfig, this._commandService, this._workspaceContextService, this._logService);
+		// othcloud: and own a Claude session, so they resume it when restored after a restart
+		applyOthcloudClaudeSession(shellLaunchConfig);
+
+		// othcloud: a new Claude Code session always opens as an editor tab, also when it is
+		// started from the terminal panel. Splits, explicit editor columns and sessions restored
+		// into the panel are left alone, so a tab that was moved into the panel stays there.
+		if (
+			(options?.location === undefined || options.location === TerminalLocation.Panel)
+			&& !shellLaunchConfig.attachPersistentProcess
+			&& !shellLaunchConfig.hideFromUser
+			&& isOthcloudClaudeTerminal(shellLaunchConfig)
+		) {
+			options = { ...options, location: TerminalLocation.Editor };
+		}
 
 		// Launch the contributed profile
 		// If it's a custom pty implementation, we did not await the profiles ready, so

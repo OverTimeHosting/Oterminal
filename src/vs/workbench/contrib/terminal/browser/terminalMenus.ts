@@ -773,6 +773,17 @@ export function setupTerminalMenus(): void {
 	});
 
 	for (const menuId of [MenuId.EditorTitle]) {
+		// othcloud: one click to turn a terminal tab (e.g. Claude Code) into a panel terminal
+		MenuRegistry.appendMenuItem(menuId, {
+			command: {
+				id: TerminalCommandId.MoveToTerminalPanel,
+				title: terminalStrings.moveToTerminalPanel,
+				icon: Codicon.layoutPanel
+			},
+			group: 'navigation',
+			order: 1,
+			when: ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeTerminal)
+		});
 		MenuRegistry.appendMenuItem(menuId, {
 			command: {
 				id: TerminalCommandId.CreateTerminalEditorSameGroup,
